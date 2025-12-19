@@ -1,0 +1,48 @@
+package com.projet.backend.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry; // <-- New Import
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+@Configuration
+public class WebConfig implements WebMvcConfigurer {
+
+    @Value("${file.upload-dir}")
+    private String uploadDir;
+
+    // 🛑 CRITICAL FIX: Implement CORS for API Endpoints 🛑
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**") // Apply CORS to all endpoints
+                // Allow your frontend's hostnames/ports
+                .allowedOrigins(
+                    // For when running on PC browser:
+                    "http://localhost:5173", 
+                    "http://localhost:3000",
+
+                    
+                    // For when running on mobile/network access:
+                    "http://10.190.52.89:3000" ,
+                    "http://10.215.148.89:3000",
+                    "http://10.134.191.89:3000"
+                )
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedHeaders("*")
+                .exposedHeaders("*")       // <---- ADD THIS
+                .allowCredentials(true);
+                
+    }
+    // -----------------------------------------------------
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // Use absolute path directly for reliability on Windows
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations("file:C:/Users/Lenovo/OneDrive/Desktop/projetbackend/backend/uploads/");
+        
+        // Debug output
+        System.out.println("✅ Serving uploads from: C:/Users/Lenovo/OneDrive/Desktop/projetbackend/backend/uploads/");
+    }
+}
